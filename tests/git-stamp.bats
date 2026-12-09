@@ -24,3 +24,21 @@ setup() {
 	run git log -1 --format=%B
 	assert_output $'Initial commit\n\nissue BAR-456'
 }
+
+@test "propagates a failure to amend the commit" {
+	git config core.hooksPath .git/hooks
+	cat > .git/hooks/commit-msg <<'HOOK'
+#!/bin/sh
+printf '%s\n' 'the commit message hook rejected the stamp' >&2
+exit 1
+HOOK
+	chmod +x .git/hooks/commit-msg
+
+	run git stamp Issue FOO-123
+	assert_failure
+	assert_output 'the commit message hook rejected the stamp'
+
+	run git log -1 --format=%B
+	assert_success
+	assert_output 'Initial commit'
+}

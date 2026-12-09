@@ -7,7 +7,7 @@ git-stamp(1) -- Stamp the last commit message
 
 ## DESCRIPTION
 
-Lets you amend the last commit with a stamp message.
+Lets you amend the last commit with a stamp message. If the amend fails, the command exits with Git's failure status.
 
 The command appends a message with its identifier to the last commit message.  
 By default all stamps are appended as a new paragraph to the commit message.  

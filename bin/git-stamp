@@ -30,7 +30,8 @@ error() {
 
 
 stamp() {
-  local commit_msg=$( git log -1 --pretty=%B )
+  local commit_msg
+  commit_msg=$(git log -1 --pretty=%B) || return $?
   local stamp_msg
   [[ -n "${MSG}" ]] && stamp_msg="${ID} ${MSG}" || stamp_msg="${ID}"
 
@@ -47,7 +48,7 @@ stamp() {
   git commit --amend \
     --message "${commit_msg}" \
     --message "${stamp_msg}" \
-    > /dev/null
+    > /dev/null || return $?
 
   # show result
   git log -1 --pretty=full
