@@ -42,7 +42,7 @@ git-release(1) -- Commit, tag and push changes to the repository
 
   --no-empty-commit
 
-  Avoid creating empty commit if nothing could be committed.
+  Skip the release commit when the tracked worktree is unchanged. If a nonempty commit fails, the release stops before creating or pushing a tag.
 
   -c
 

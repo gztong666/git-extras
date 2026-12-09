@@ -113,7 +113,13 @@ if test $# -gt 0; then
   fi
 
   if [ "$no_empty_commit" = true ]; then
-    git commit -a -m "$msg" || true
+    if git diff --quiet --ignore-submodules=dirty HEAD --; then
+      : # No changes to commit.
+    else
+      diff_status=$?
+      [ "$diff_status" -eq 1 ] || exit "$diff_status"
+      git commit -a -m "$msg"
+    fi
   else
     git commit -a -m "$msg" --allow-empty
   fi

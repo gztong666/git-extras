@@ -30,3 +30,32 @@ setup() {
 	local_head=$(git rev-parse main)
 	assert_output "$local_head"
 }
+
+@test "no-empty-commit stops before tagging when a nonempty commit is rejected" {
+	printf '%s\n' 'release content' > tracked.txt
+	git add tracked.txt
+	git config core.hooksPath .git/hooks
+	cat > .git/hooks/commit-msg <<'HOOK'
+#!/bin/sh
+exit 1
+HOOK
+	chmod +x .git/hooks/commit-msg
+
+	run git release 1.2.3 -r origin --no-empty-commit
+	assert_failure
+
+	run git tag --list 1.2.3
+	assert_output ''
+	run git --git-dir="$BATS_TEST_TMPDIR/origin.git" tag --list 1.2.3
+	assert_output ''
+}
+
+@test "no-empty-commit still releases an unchanged tree" {
+	local original_head
+	original_head=$(git rev-parse HEAD)
+	run git release 1.2.3 -r origin --no-empty-commit
+	assert_success
+
+	run git rev-parse '1.2.3^{}'
+	assert_output "$original_head"
+}
